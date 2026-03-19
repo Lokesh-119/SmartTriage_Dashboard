@@ -7,3 +7,6 @@ instance/
 *.log
 models/
 *.safetensors
+
+
+hf_cache/
