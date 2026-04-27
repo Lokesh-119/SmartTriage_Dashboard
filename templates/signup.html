@@ -494,30 +494,30 @@
     .eye-toggle:hover{color:var(--brand)}
     [data-theme="dark"] .eye-toggle:hover{color:var(--brand-light)}
 
-    /* Doctor fields slide */
-    .doctor-section{
+    /* Healthcare Professional fields slide */
+    .professional-section{
         overflow:hidden;
         max-height:0;
         transition:max-height .45s var(--ease), opacity .35s var(--ease);
         opacity:0;
     }
-    .doctor-section.active{max-height:300px;opacity:1;}
+    .professional-section.active{max-height:300px;opacity:1;}
 
-    .doctor-section-inner{
+    .professional-section-inner{
         background:var(--brand-faint);
         border:1px solid rgba(11,155,122,.2);
         border-radius:var(--radius-md);
         padding:16px;
         margin-bottom:16px;
     }
-    [data-theme="dark"] .doctor-section-inner{background:rgba(11,155,122,.05);}
+    [data-theme="dark"] .professional-section-inner{background:rgba(11,155,122,.05);}
 
-    .doctor-section-label{
+    .professional-section-label{
         display:flex;align-items:center;gap:8px;
         font-size:12px;font-weight:700;color:var(--brand);
         margin-bottom:14px;letter-spacing:.3px;text-transform:uppercase;
     }
-    [data-theme="dark"] .doctor-section-label{color:var(--brand-light)}
+    [data-theme="dark"] .professional-section-label{color:var(--brand-light)}
 
     /* Password strength */
     .pw-strength-bar{
@@ -746,6 +746,29 @@
                                 <span>Doctor</span>
                             </label>
                         </div>
+                        <div class="role-opt">
+                            <input type="radio" name="role" id="roleDdhsAdmin" value="ddhs_admin" onchange="handleRoleChange()">
+                            <label for="roleDdhsAdmin">
+                                <i class="fas fa-user-shield"></i>
+                                <span>DDHS Admin</span>
+                            </label>
+                        </div>
+
+                        <div class="role-opt">
+                            <input type="radio" name="role" id="rolePhcNurse" value="phc_nurse" onchange="handleRoleChange()">
+                            <label for="rolePhcNurse">
+                                <i class="fas fa-user-nurse"></i>
+                                <span>PHC Nurse</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label class="form-label" for="phc_id">PHC Facility ID (for PHC/DDHS roles)</label>
+                    <div class="input-wrap">
+                        <input type="number" id="phc_id" name="phc_id" class="pm-input" placeholder="Enter PHC ID (e.g., 1)" min="1">
+                        <i class="fas fa-hospital field-ico"></i>
                     </div>
                 </div>
 
@@ -767,6 +790,18 @@
                     </div>
                 </div>
 
+                <!-- Location Field (For Real-World PHC Assignment) -->
+                <div class="field" style="margin-top:16px">
+                    <label class="form-label" for="location">Location / Ward / Service Area *</label>
+                    <div class="input-wrap">
+                        <input type="text" id="location" name="location" class="pm-input" placeholder="e.g., North Ward, Central Area, East Sub-district" required>
+                        <i class="fas fa-map-marker-alt field-ico"></i>
+                    </div>
+                    <small style="color: #666; margin-top: 4px; display: block;">
+                        We'll automatically assign you to the nearest PHC facility based on your location
+                    </small>
+                </div>
+
                 <!-- Email -->
                 <div class="field" style="margin-top:16px">
                     <label class="form-label" for="email">Email Address *</label>
@@ -776,10 +811,10 @@
                     </div>
                 </div>
 
-                <!-- Doctor-only fields -->
-                <div class="doctor-section" id="doctorSection">
-                    <div class="doctor-section-inner">
-                        <div class="doctor-section-label">
+                <!-- Healthcare Professional fields -->
+                <div class="professional-section" id="professionalSection">
+                    <div class="professional-section-inner">
+                        <div class="professional-section-label">
                             <i class="fas fa-stethoscope"></i>
                             Medical Credentials
                         </div>
@@ -933,8 +968,10 @@ document.addEventListener('mousemove', e => {
 
 /* ─── ROLE TOGGLE ─── */
 function handleRoleChange() {
-    const isDr = document.getElementById('roleDoctor').checked;
-    const section = document.getElementById('doctorSection');
+    const selected = document.querySelector('input[name="role"]:checked')?.value || 'patient';
+    const isHealthcare = ['phc_nurse', 'doctor'].includes(selected);
+    const isDdhs = selected === 'ddhs_admin';
+    const section = document.getElementById('professionalSection');
     const ico     = document.getElementById('formIcoIcon');
     const wrap    = document.getElementById('formIco');
     const title   = document.getElementById('formTitle');
@@ -942,14 +979,24 @@ function handleRoleChange() {
     const spec    = document.getElementById('specialization');
     const lic     = document.getElementById('license');
     const exp     = document.getElementById('experience');
+    const phcId   = document.getElementById('phc_id');
 
-    section.classList.toggle('active', isDr);
-    spec.required = lic.required = exp.required = isDr;
+    section.classList.toggle('active', isHealthcare);
+    spec.required = lic.required = exp.required = isHealthcare;
+    phcId.required = isHealthcare || isDdhs;
 
-    if(isDr) {
+    if(selected === 'doctor') {
         ico.className   = 'fas fa-user-md';
         title.textContent = 'Doctor Registration';
-        sub.textContent   = 'Join PriorityMed as a Healthcare Provider';
+        sub.textContent   = 'Join PriorityMed as a Doctor';
+    } else if(selected === 'phc_nurse') {
+        ico.className   = 'fas fa-user-nurse';
+        title.textContent = 'PHC Nurse Registration';
+        sub.textContent   = 'Join PriorityMed as a PHC Nursing Staff';
+    } else if(selected === 'ddhs_admin') {
+        ico.className   = 'fas fa-user-shield';
+        title.textContent = 'DDHS Admin Registration';
+        sub.textContent   = 'Create access for workforce command center';
     } else {
         ico.className   = 'fas fa-user-plus';
         title.textContent = 'Create Account';
@@ -992,7 +1039,11 @@ function validateForm() {
     const pw  = document.getElementById('password').value;
     const cpw = document.getElementById('confirm_password').value;
     if(pw !== cpw) { alert('Passwords do not match!'); return false; }
-    if(pw.length < 6) { alert('Password must be at least 6 characters!'); return false; }
+    if(pw.length < 8) { alert('Password must be at least 8 characters.'); return false; }
+    if(!/[A-Z]/.test(pw)) { alert('Password must include at least one uppercase letter.'); return false; }
+    if(!/[a-z]/.test(pw)) { alert('Password must include at least one lowercase letter.'); return false; }
+    if(!/\d/.test(pw)) { alert('Password must include at least one number.'); return false; }
+    if(!/[!@#$%^&*()_+\-=\[\]{}|;:,.<>?]/.test(pw)) { alert('Password must include at least one special character.'); return false; }
     return true;
 }
 

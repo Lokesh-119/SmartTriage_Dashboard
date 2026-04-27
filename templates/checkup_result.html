@@ -148,15 +148,18 @@ button{font-family:'Outfit',sans-serif;cursor:pointer}
   animation:fadeUp .5s var(--ease) both;
 }
 .result-hero.risk-high{background:linear-gradient(135deg, #7F1D1D, #991B1B, #B91C1C, #DC2626);}
+.result-hero.risk-critical{background:linear-gradient(135deg, #450a0a, #7f1d1d, #991b1b, #dc2626, #ef4444);}
 .result-hero.risk-medium{background:linear-gradient(135deg, #78350F, #92400E, #B45309, #D97706);}
 .result-hero.risk-low{background:linear-gradient(135deg, #064E3B, #065F46, #047857, #059669);}
 
 .rh-bg{position:absolute;inset:0;background:radial-gradient(ellipse at 85% 15%, rgba(255,255,255,.1) 0%, transparent 55%),radial-gradient(ellipse at 15% 85%, rgba(0,0,0,.1) 0%, transparent 45%);pointer-events:none;}
 .rh-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:40px 40px;mask-image:radial-gradient(ellipse at 50% 50%,black 20%,transparent 70%);pointer-events:none;}
 .rh-orb{position:absolute;right:-80px;top:-80px;width:360px;height:360px;border-radius:50%;animation:orbFloat 8s ease-in-out infinite;pointer-events:none;}
+.risk-critical .rh-orb{background:radial-gradient(circle,rgba(239,68,68,.35) 0%,rgba(220,38,38,.2) 40%,transparent 65%);animation:orbPulse 1.2s ease-in-out infinite;}
 .risk-high .rh-orb{background:radial-gradient(circle,rgba(239,68,68,.2) 0%,transparent 65%);}
 .risk-medium .rh-orb{background:radial-gradient(circle,rgba(245,158,11,.2) 0%,transparent 65%);}
 .risk-low .rh-orb{background:radial-gradient(circle,rgba(16,185,129,.2) 0%,transparent 65%);}
+@keyframes orbPulse{0%,100%{transform:scale(.95)}50%{transform:scale(1.05)}}
 @keyframes orbFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-18px) scale(1.06)}}
 .rh-rings{position:absolute;right:60px;top:50%;transform:translateY(-50%);width:220px;height:220px;pointer-events:none;}
 .rh-ring{position:absolute;border-radius:50%;border:1px solid rgba(255,255,255,.1);}
@@ -233,15 +236,18 @@ button{font-family:'Outfit',sans-serif;cursor:pointer}
   transition:background var(--t-base),border-color var(--t-base);
 }
 .ab-high{background:rgba(239,68,68,.06);border:1px solid rgba(239,68,68,.2);}
+.ab-critical{background:rgba(239,68,68,.12);border:2px solid rgba(239,68,68,.4);}
 .ab-medium{background:rgba(245,158,11,.06);border:1px solid rgba(245,158,11,.2);}
 .ab-low{background:rgba(22,163,74,.06);border:1px solid rgba(22,163,74,.2);}
 .ab-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
 .ab-high .ab-icon{background:rgba(239,68,68,.1);color:#DC2626;}
+.ab-critical .ab-icon{background:rgba(239,68,68,.2);color:#EF4444;}
 .ab-medium .ab-icon{background:rgba(245,158,11,.1);color:#D97706;}
 .ab-low .ab-icon{background:rgba(22,163,74,.1);color:#16A34A;}
 .ab-body{flex:1;}
 .ab-title{font-size:15px;font-weight:800;color:var(--t-head);margin-bottom:4px;}
 .ab-high .ab-title{color:#DC2626;}
+.ab-critical .ab-title{color:#EF4444;}
 .ab-medium .ab-title{color:#D97706;}
 .ab-low .ab-title{color:#16A34A;}
 .ab-text{font-size:13px;color:var(--t-body);line-height:1.55;}
@@ -263,7 +269,7 @@ button{font-family:'Outfit',sans-serif;cursor:pointer}
 .card-body{padding:0 26px 24px;}
 
 /* Vitals grid */
-.vitals-display{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+.vitals-display{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;}
 .vital-display-card{
   background:var(--surface);border:1.5px solid var(--border);
   border-radius:var(--radius-md);padding:20px 16px;
@@ -278,6 +284,8 @@ button{font-family:'Outfit',sans-serif;cursor:pointer}
 .vd-bp::before{background:linear-gradient(90deg,#3B82F6,#60A5FA)}
 .vd-hr::before{background:linear-gradient(90deg,#EF4444,#F87171)}
 .vd-tmp::before{background:linear-gradient(90deg,#F59E0B,#FCD34D)}
+.vd-rr::before{background:linear-gradient(90deg,#8B5CF6,#A78BFA)}
+.vd-spo2::before{background:linear-gradient(90deg,#06B6D4,#67E8F9)}
 .vd-ico{width:42px;height:42px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:18px;margin:0 auto 12px;}
 .vd-val{font-size:22px;font-weight:800;color:var(--t-head);line-height:1;margin-bottom:4px;font-variant-numeric:tabular-nums;}
 .vd-lbl{font-size:10.5px;color:var(--t-muted);font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;}
@@ -427,7 +435,7 @@ button{font-family:'Outfit',sans-serif;cursor:pointer}
 
 /* ══ RESPONSIVE ══ */
 @media(max-width:1100px){.results-grid{grid-template-columns:1fr}.results-right{position:static;flex-direction:row;flex-wrap:wrap;}.results-right>*{flex:1;min-width:260px;}}
-@media(max-width:900px){.vitals-display{grid-template-columns:1fr 1fr;}.rh-score{display:none;}.rh-content{padding:32px 28px;}}
+@media(max-width:900px){.vitals-display{grid-template-columns:1fr 1fr 1fr;}.rh-score{display:none;}.rh-content{padding:32px 28px;}}
 @media(max-width:768px){
   .main{margin-left:0!important;width:100%!important}
   .sidebar{transform:translateX(-100%)}
@@ -461,13 +469,40 @@ button{font-family:'Outfit',sans-serif;cursor:pointer}
     </div>
   </div>
   <nav class="s-nav">
-    <div class="s-group">Overview</div>
-    <a href="/patient/dashboard" class="s-link"><div class="s-icon"><i class="fas fa-th-large"></i></div><span class="s-label">Dashboard</span></a>
-    <a href="/health-report" class="s-link"><div class="s-icon"><i class="fas fa-chart-line"></i></div><span class="s-label">Health Progress</span></a>
-    <div class="s-group">My Care</div>
-    <a href="/checkup" class="s-link active"><div class="s-icon"><i class="fas fa-robot"></i></div><span class="s-label">AI Checkup</span><span class="s-chip">NEW</span></a>
-    <a href="/appointments" class="s-link"><div class="s-icon"><i class="far fa-calendar-alt"></i></div><span class="s-label">Appointments</span></a>
-    <a href="/doctors" class="s-link"><div class="s-icon"><i class="fas fa-user-md"></i></div><span class="s-label">Find Doctors</span></a>
+    <div class="s-group">Navigation</div>
+    {% if user.role == 'phc_nurse' %}
+        <a href="{{ url_for('phc_nurse_dashboard') }}" class="s-link">
+          <div class="s-icon"><i class="fas fa-th-large"></i></div>
+          <span class="s-label">Dashboard</span>
+        </a>
+        <a href="{{ url_for('phc_nurse_patients') }}" class="s-link">
+          <div class="s-icon"><i class="fas fa-users"></i></div>
+          <span class="s-label">Patients</span>
+        </a>
+        <a href="{{ url_for('phc_nurse_intake') }}" class="s-link">
+          <div class="s-icon"><i class="fas fa-clipboard-list"></i></div>
+          <span class="s-label">Patient Intake</span>
+        </a>
+        <a href="{{ url_for('phc_nurse_reports') }}" class="s-link">
+          <div class="s-icon"><i class="fas fa-chart-bar"></i></div>
+          <span class="s-label">Reports</span>
+        </a>
+    {% else %}
+        <a href="{% if user.role == 'doctor' %}/doctor/dashboard{% else %}/patient/dashboard{% endif %}" class="s-link">
+          <div class="s-icon"><i class="fas fa-th-large"></i></div>
+          <span class="s-label">Dashboard</span>
+        </a>
+        {% if user.role != 'doctor' %}
+        <a href="/health-report" class="s-link">
+          <div class="s-icon"><i class="fas fa-chart-line"></i></div>
+          <span class="s-label">Health Progress</span>
+        </a>
+        {% endif %}
+        <div class="s-group">My Care</div>
+        <a href="/appointments" class="s-link"><div class="s-icon"><i class="far fa-calendar-alt"></i></div><span class="s-label">Appointments</span></a>
+        <a href="/doctors" class="s-link"><div class="s-icon"><i class="fas fa-user-md"></i></div><span class="s-label">Find Doctors</span></a>
+    {% endif %}
+    
     <div class="s-group">Support</div>
     <a href="/messages" class="s-link"><div class="s-icon"><i class="fas fa-comments"></i></div><span class="s-label">Messages</span></a>
     <a href="/logout" class="s-link"><div class="s-icon"><i class="fas fa-sign-out-alt"></i></div><span class="s-label">Sign Out</span></a>
@@ -536,17 +571,20 @@ setInterval(tick,1000); tick();
 /* BUILD RESULT UI */
 function buildResult(result) {
   const risk = (result.risk_level||'').toUpperCase();
-  const isHigh   = risk.includes('HIGH');
+  const isCritical = risk.includes('CRITICAL');
+  const isHigh   = risk.includes('HIGH') || isCritical;
   const isMedium = risk.includes('MEDIUM');
-  const isLow    = !isHigh && !isMedium;
-  const riskClass = isHigh ? 'risk-high' : isMedium ? 'risk-medium' : 'risk-low';
-  const score = result.score || (isHigh ? 78 : isMedium ? 54 : 22);
+  const isLow    = !isCritical && !isHigh && !isMedium;
+  const riskClass = isCritical ? 'risk-critical' : isHigh ? 'risk-high' : isMedium ? 'risk-medium' : 'risk-low';
+  const score = result.score || (isCritical ? 95 : isHigh ? 78 : isMedium ? 54 : 22);
   const scoreOffset = 346 - (346 * score / 100);
 
-  const alertClass  = isHigh ? 'ab-high'   : isMedium ? 'ab-medium'   : 'ab-low';
-  const alertIcon   = isHigh ? 'fa-triangle-exclamation' : isMedium ? 'fa-circle-exclamation' : 'fa-circle-check';
-  const alertTitle  = isHigh ? '⚠ Immediate Medical Attention Required' : isMedium ? 'Medical Consultation Advised' : 'Your Vitals Appear Normal';
-  const alertText   = isHigh
+  const alertClass  = isCritical ? 'ab-critical' : isHigh ? 'ab-high'   : isMedium ? 'ab-medium'   : 'ab-low';
+  const alertIcon   = isCritical ? 'fa-skull-crossbones' : isHigh ? 'fa-triangle-exclamation' : isMedium ? 'fa-circle-exclamation' : 'fa-circle-check';
+  const alertTitle  = isCritical ? '🚨 CRITICAL - Emergency Medical Attention Required IMMEDIATELY' : isHigh ? '⚠ Immediate Medical Attention Required' : isMedium ? 'Medical Consultation Advised' : 'Your Vitals Appear Normal';
+  const alertText   = isCritical
+    ? 'Your assessment indicates a CRITICAL health condition. CALL EMERGENCY SERVICES (911/Ambulance) IMMEDIATELY. Do not wait. Do not drive yourself. This requires emergency intervention now.'
+    : isHigh
     ? 'Your assessment indicates high-risk health indicators. Please seek emergency or urgent medical care as soon as possible. Do not delay — call your doctor or visit an emergency department.'
     : isMedium
     ? 'Your symptoms and vitals suggest a condition that warrants professional evaluation. We recommend booking an appointment with a doctor within 24–48 hours.'
@@ -557,22 +595,35 @@ function buildResult(result) {
   const dia = parseInt(bpParts[1]) || 80;
   const hr  = parseInt(result.vitals?.hr) || 72;
   const tmp = parseFloat(result.vitals?.temp) || 98.6;
+  const rr  = parseInt(result.vitals?.respiration_rate) || 16;
+  const spo2 = parseInt(result.vitals?.spo2) || 98;
 
   function bpStatus(s){ if(s<90)return['low','Low'];if(s<=120)return['normal','Normal'];if(s<=130)return['elevated','Elevated'];return['high','High']; }
   function hrStatus(h){ if(h<60)return['low','Low'];if(h<=100)return['normal','Normal'];return['elevated','Tachycardia']; }
   function tmpStatus(t){ if(t<97)return['low','Hypothermic'];if(t<=99)return['normal','Normal'];if(t<=100.4)return['elevated','Low-grade Fever'];return['high','Fever']; }
+  function rrStatus(r){ if(r<12)return['low','Low'];if(r<=20)return['normal','Normal'];if(r<=24)return['elevated','Elevated'];return['high','Critical']; }
+  function spo2Status(s){ if(s>=95)return['normal','Normal'];if(s>=92)return['elevated','Low'];return['high','Hypoxemia']; }
 
   const [bpSt,bpLbl] = bpStatus(sys);
   const [hrSt,hrLbl] = hrStatus(hr);
   const [tSt,tLbl]   = tmpStatus(tmp);
+  const [rrSt,rrLbl] = rrStatus(rr);
+  const [spo2St,spo2Lbl] = spo2Status(spo2);
 
   const bpPct  = Math.min(100,((sys-70)/(200-70))*100);
   const hrPct  = Math.min(100,((hr-40)/(200-40))*100);
   const tmpPct = Math.min(100,((tmp-95)/(108-95))*100);
+  const rrPct  = Math.min(100,((rr-8)/(35-8))*100);
+  const spo2Pct = Math.min(100,Math.max(0,((spo2-85)/(100-85))*100));
 
   function gaugeColor(st){ return st==='normal'?'#22C55E':st==='low'?'#3B82F6':st==='elevated'?'#F59E0B':'#EF4444'; }
 
-  const recommendations = isHigh ? [
+  const recommendations = isCritical ? [
+    {title:'🚨 CALL 911 OR EMERGENCY SERVICES IMMEDIATELY', sub:'Do not wait. Do not self-treat. Emergency transport required now.'},
+    {title:'Do Not Drive Yourself', sub:'Call an ambulance. Ask emergency responders for immediate transport to nearest hospital with ICU capability.'},
+    {title:'Inform Family/Emergency Contact', sub:'Let someone know what is happening and where you are being taken.'},
+    {title:'Bring All Medical Records', sub:'If conscious, bring insurance card, medication list, and any recent test results.'},
+  ] : isHigh ? [
     {title:'Call Emergency Services or Go to ED', sub:'Conditions rated HIGH require immediate in-person evaluation.'},
     {title:'Do Not Drive Yourself', sub:'Ask someone to accompany you or call an ambulance.'},
     {title:'Keep a Vitals Log', sub:'Record your BP, HR and temperature every 30 minutes until care is received.'},
@@ -590,10 +641,10 @@ function buildResult(result) {
   ];
 
   const scoreFactors = [
-    {name:'Vital Signs',pct:isHigh?78:isMedium?55:20,cls:isHigh?'red':isMedium?'amber':'green'},
-    {name:'Symptom Severity',pct:isHigh?82:isMedium?60:15,cls:isHigh?'red':isMedium?'amber':'green'},
-    {name:'Medical History Risk',pct:isHigh?65:isMedium?45:25,cls:isHigh?'amber':isMedium?'amber':'green'},
-    {name:'Duration & Onset',pct:isHigh?70:isMedium?50:10,cls:isHigh?'red':isMedium?'amber':'green'},
+    {name:'Vital Signs',pct:isCritical?95:isHigh?78:isMedium?55:20,cls:isCritical?'critical':isHigh?'red':isMedium?'amber':'green'},
+    {name:'Symptom Severity',pct:isCritical?98:isHigh?82:isMedium?60:15,cls:isCritical?'critical':isHigh?'red':isMedium?'amber':'green'},
+    {name:'Medical History Risk',pct:isCritical?88:isHigh?65:isMedium?45:25,cls:isCritical?'critical':isHigh?'amber':isMedium?'amber':'green'},
+    {name:'Duration & Onset',pct:isCritical?92:isHigh?70:isMedium?50:10,cls:isCritical?'critical':isHigh?'red':isMedium?'amber':'green'},
   ];
 
   const nextSteps = [
@@ -631,8 +682,10 @@ function buildResult(result) {
         <h1 class="rh-title">${isHigh?'Urgent Attention':isMedium?'Care Recommended':'You\'re Looking Good'}</h1>
         <p class="rh-sub">${isHigh?'Your vitals and symptoms indicate high-risk conditions that require prompt medical evaluation.':isMedium?'Your assessment suggests a moderate health concern. A doctor consultation is recommended soon.':'Your vitals are within healthy ranges. Keep maintaining your wellness habits.'}</p>
         <div class="rh-routing"><i class="fas fa-hospital-user"></i> Recommended: ${result.routing||'General Practitioner'}</div>
+        <div class="rh-routing" style="margin-top:10px;"><i class="fas fa-user-md"></i> Specialist: ${result.recommended_specialist||'General Medicine'}</div>
         <div class="rh-meta">
           <div class="rh-meta-pill"><i class="fas fa-brain" style="font-size:10px;"></i> AI-Powered Analysis</div>
+          <div class="rh-meta-pill"><i class="fas fa-notes-medical" style="font-size:10px;"></i> NEWS2: ${result.news2_score ?? 'N/A'}</div>
           <div class="rh-meta-pill"><i class="fas fa-clock" style="font-size:10px;"></i> ${new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}</div>
           <div class="rh-meta-pill"><i class="fas fa-lock" style="font-size:10px;"></i> Encrypted & Secure</div>
         </div>
@@ -697,6 +750,20 @@ function buildResult(result) {
               <div class="vd-status vs-${tSt}"><i class="fas fa-circle" style="font-size:6px;"></i>${tLbl}</div>
               <div class="vd-gauge"><div class="vd-gauge-fill" style="width:0%;background:${gaugeColor(tSt)};" data-w="${tmpPct}%"></div></div>
             </div>
+            <div class="vital-display-card vd-rr">
+              <div class="vd-ico" style="background:rgba(139,92,246,.1);"><i class="fas fa-wind" style="color:#8B5CF6;"></i></div>
+              <div class="vd-val">${result.vitals?.respiration_rate||'—'} <span style="font-size:12px;font-weight:500;color:var(--t-muted)">/min</span></div>
+              <div class="vd-lbl">Respiration</div>
+              <div class="vd-status vs-${rrSt}"><i class="fas fa-circle" style="font-size:6px;"></i>${rrLbl}</div>
+              <div class="vd-gauge"><div class="vd-gauge-fill" style="width:0%;background:${gaugeColor(rrSt)};" data-w="${rrPct}%"></div></div>
+            </div>
+            <div class="vital-display-card vd-spo2">
+              <div class="vd-ico" style="background:rgba(6,182,212,.1);"><i class="fas fa-lungs" style="color:#06B6D4;"></i></div>
+              <div class="vd-val">${result.vitals?.spo2||'—'}<span style="font-size:12px;font-weight:500;color:var(--t-muted)">%</span></div>
+              <div class="vd-lbl">SpO2</div>
+              <div class="vd-status vs-${spo2St}"><i class="fas fa-circle" style="font-size:6px;"></i>${spo2Lbl}</div>
+              <div class="vd-gauge"><div class="vd-gauge-fill" style="width:0%;background:${gaugeColor(spo2St)};" data-w="${spo2Pct}%"></div></div>
+            </div>
           </div>
         </div>
       </div>
@@ -712,6 +779,45 @@ function buildResult(result) {
             </div>
             <div class="rt-labels">
               <span>Minimal</span><span>Low</span><span>Moderate</span><span>High</span><span>Critical</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAIN & DURATION ASSESSMENT -->
+      <div class="card">
+        <div class="card-head"><div><div class="card-title">Symptom Assessment Details</div><div class="card-sub">Pain intensity and duration analysis</div></div></div>
+        <div class="card-body">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+            <div style="background:var(--surface);padding:14px;border-radius:var(--radius-md);border:1px solid var(--border);">
+              <div style="font-size:11px;font-weight:600;color:var(--t-muted);text-transform:uppercase;margin-bottom:6px;">Pain Intensity</div>
+              <div style="font-size:24px;font-weight:800;color:${result.pain_intensity >= 7 ? '#DC2626' : result.pain_intensity >= 4 ? '#D97706' : '#16A34A'};margin-bottom:4px;">
+                ${result.pain_intensity ? result.pain_intensity + '/10' : 'Not specified'}
+              </div>
+              <div style="font-size:12px;color:var(--t-muted);">
+                ${result.pain_intensity >= 7 ? '🔴 Severe pain - requires urgent attention' :
+                  result.pain_intensity >= 4 ? '🟡 Moderate pain - needs evaluation' :
+                  result.pain_intensity > 0 ? '🟢 Mild pain - monitor' : 'No pain reported'}
+              </div>
+            </div>
+            <div style="background:var(--surface);padding:14px;border-radius:var(--radius-md);border:1px solid var(--border);">
+              <div style="font-size:11px;font-weight:600;color:var(--t-muted);text-transform:uppercase;margin-bottom:6px;">Symptom Duration</div>
+              <div style="font-size:18px;font-weight:700;color:var(--t-head);margin-bottom:4px;">
+                ${result.symptom_duration || 'Not specified'}
+              </div>
+              <div style="font-size:12px;color:var(--t-muted);">
+                ${result.symptom_duration === '2+ weeks' ? '🔴 Chronic condition - specialist follow-up recommended' :
+                  result.symptom_duration === '1 week' ? '🟡 Ongoing symptoms - professional evaluation advised' :
+                  result.symptom_duration ? '🟢 Recent onset - typical monitoring' : 'Duration not recorded'}
+              </div>
+            </div>
+          </div>
+          <div style="margin-top:14px;padding:12px;background:rgba(59,130,246,.08);border-left:3px solid #3B82F6;border-radius:4px;">
+            <div style="font-size:12px;color:var(--t-body);line-height:1.5;">
+              <strong>ℹ️ Clinical Note:</strong> High pain intensity and prolonged duration are important severity indicators that influence your risk assessment.
+              ${result.pain_intensity >= 7 ? 'Your severe pain level has been factored into the risk evaluation. ' : ''}
+              ${result.symptom_duration === '2+ weeks' ? 'The chronic nature of your symptoms suggests a need for ongoing specialist care. ' : ''}
+              Always follow up with your healthcare provider for personalized management.
             </div>
           </div>
         </div>

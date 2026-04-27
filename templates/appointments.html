@@ -95,7 +95,7 @@ button{font-family:'Outfit',sans-serif;cursor:pointer}
 .sidebar{
   width:var(--sidebar-w);background:var(--sidebar-bg);
   border-right:1px solid var(--sidebar-ln);
-  position:fixed;top:0;left:0;bottom:0;z-index:300;
+  position:fixed;top:0;left:0;bottom:0;z-index:99999;
   display:flex;flex-direction:column;overflow:hidden;
   transition:width var(--t-base) var(--ease),background var(--t-base),border-color var(--t-base);
 }
@@ -383,6 +383,60 @@ select.form-ctrl option{background:var(--base);color:var(--t-head);}
 .toast.show{transform:translateY(0);opacity:1;}
 .toast-ico{font-size:16px;}
 
+/* Patient History Modal */
+#patientHistoryModal{
+  display:none;position:fixed;top:0;left:0;width:100%;height:100%;
+  background:rgba(0,0,0,.42);backdrop-filter:blur(4px);z-index:1050;
+  justify-content:center;align-items:center;padding:20px;
+}
+#patientHistoryModal.show{display:flex;}
+
+.patient-info{padding:0 0 20px;border-bottom:1px solid var(--border);}
+.patient-info h3{margin:0 0 8px;font-size:18px;color:var(--t-primary);}
+.patient-info p{margin:0;font-size:13px;}
+
+.history-card{
+  border:1px solid var(--border);border-radius:var(--radius-md);padding:16px;margin-bottom:12px;
+  background:var(--bg-overlay);transition:all var(--t-base);
+}
+.history-card:hover{border-color:var(--brand-light);box-shadow:0 4px 12px rgba(11,155,122,.12);}
+
+.h-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.h-date{font-size:12px;color:var(--t-muted);display:flex;align-items:center;gap:6px;}
+.h-risk{
+  font-size:11px;font-weight:600;padding:4px 10px;border-radius:6px;
+  letter-spacing:.5px;text-transform:uppercase;
+}
+
+.h-vitals{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:12px;
+  padding:12px;background:var(--bg-secondary);border-radius:8px;
+}
+.vital{text-align:center;font-size:13px;}
+.vital span{display:block;font-size:11px;color:var(--t-muted);margin-bottom:4px;}
+.vital strong{display:block;font-size:16px;font-weight:600;color:var(--brand);}
+
+.h-symptoms,.h-notes{
+  font-size:12.5px;color:var(--t-primary);margin-bottom:8px;line-height:1.4;
+}
+.h-symptoms strong,.h-notes strong{color:var(--t-primary);font-weight:600;}
+
+.empty-state{text-align:center;padding:40px 20px;}
+.empty-ico{font-size:48px;color:var(--t-faint);margin-bottom:16px;}
+.empty-title{font-size:16px;font-weight:600;color:var(--t-secondary);margin-bottom:8px;}
+.empty-sub{font-size:13px;color:var(--t-faint);margin:0;}
+
+.loading{text-align:center;padding:40px;color:var(--t-muted);}
+.loading i{margin-right:8px;}
+
+.act-btn.act-history{
+  background:var(--brand);color:white;border:0;padding:6px 10px;
+  border-radius:5px;font-size:11px;cursor:pointer;font-weight:600;
+  display:inline-flex;align-items:center;gap:4px;transition:all var(--t-base);
+  margin-right:6px;
+}
+.act-btn.act-history:hover{background:var(--brand-dark);transform:translateY(-1px);box-shadow:0 4px 12px var(--brand-glow);}
+
 /* page footer */
 .page-footer{text-align:center;padding:18px 0 4px;border-top:1px solid var(--border);font-size:11.5px;color:var(--t-faint);margin-top:8px;transition:border-color var(--t-base);}
 
@@ -407,6 +461,34 @@ select.form-ctrl option{background:var(--base);color:var(--t-head);}
   .appt-actions{flex-wrap:wrap}
 }
 </style>
+<script>
+/* ── CRITICAL FUNCTIONS (MUST RUN BEFORE HTML ELEMENTS CALL THEM) ── */
+function openModal(){
+  if(document.getElementById('modalOverlay')){
+    document.getElementById('modalOverlay').classList.add('open');
+    const d = new Date(); d.setDate(d.getDate()+1);
+    const dateEl = document.getElementById('modalDate');
+    if(dateEl){
+      dateEl.value = d.toISOString().split('T')[0];
+      dateEl.min = new Date().toISOString().split('T')[0];
+    }
+  }
+}
+function closeModal(e){
+  if(document.getElementById('modalOverlay') && (!e || e.target===document.getElementById('modalOverlay'))){
+    document.getElementById('modalOverlay').classList.remove('open');
+  }
+}
+function showToast(msg,ico='fas fa-check-circle'){
+  const t=document.getElementById('toast');
+  if(t && document.getElementById('toastMsg')){
+    document.getElementById('toastMsg').textContent=msg;
+    t.querySelector('.toast-ico').className='toast-ico '+ico;
+    t.classList.add('show');
+    setTimeout(()=>t.classList.remove('show'),3000);
+  }
+}
+</script>
 </head>
 <body>
 <div class="shell">
@@ -420,7 +502,7 @@ select.form-ctrl option{background:var(--base);color:var(--t-head);}
       <div class="s-brand-tag">Patient Portal</div>
     </div>
   </div>
-  <button class="s-toggle" id="sidebarToggle"><i class="fas fa-chevron-left"></i></button>
+  <button type="button" class="s-toggle" id="sidebarToggle" aria-label="Toggle sidebar"><i class="fas fa-chevron-left"></i></button>
   <div class="s-user">
     <div class="s-ava">
       <i class="fas fa-user"></i>
@@ -433,20 +515,28 @@ select.form-ctrl option{background:var(--base);color:var(--t-head);}
   </div>
   <nav class="s-nav">
     <div class="s-group">Overview</div>
-    <a href="/patient/dashboard" class="s-link">
+    {% set u = current_user if current_user and current_user.is_authenticated else (user if user else None) %}
+    <a href="{% if u and u.role == 'doctor' %}/doctor/dashboard{% else %}/patient/dashboard{% endif %}" class="s-link">
       <div class="s-icon"><i class="fas fa-th-large"></i></div>
       <span class="s-label">Dashboard</span>
     </a>
+    {% if not u or u.role != 'doctor' %}
     <a href="/health-report" class="s-link">
       <div class="s-icon"><i class="fas fa-chart-line"></i></div>
       <span class="s-label">Health Progress</span>
     </a>
-    <div class="s-group">My Care</div>
-    <a href="/checkup" class="s-link">
-      <div class="s-icon"><i class="fas fa-robot"></i></div>
-      <span class="s-label">AI Checkup</span>
-      <span class="s-chip">NEW</span>
+    {% endif %}
+    {% if u and u.role == 'doctor' %}
+    <a href="/patients" class="s-link">
+      <div class="s-icon"><i class="fas fa-user-injured"></i></div>
+      <span class="s-label">Patients</span>
     </a>
+    <a href="/doctor/reports" class="s-link">
+      <div class="s-icon"><i class="far fa-file-alt"></i></div>
+      <span class="s-label">Reports</span>
+    </a>
+    {% endif %}
+    <div class="s-group">My Care</div>
     <a href="/appointments" class="s-link active">
       <div class="s-icon"><i class="far fa-calendar-alt"></i></div>
       <span class="s-label">Appointments</span>
@@ -490,8 +580,18 @@ select.form-ctrl option{background:var(--base);color:var(--t-head);}
         <i class="fas fa-moon" id="themeIco" style="font-size:11px;"></i>
         <div class="t-track"><div class="t-thumb"></div></div>
       </div>
-      <button class="t-btn"><i class="fas fa-bell"></i><div class="t-badge"></div></button>
-      <button class="t-btn"><i class="fas fa-cog"></i></button>
+      <div style="position:relative;">
+        <button type="button" class="t-btn" id="notifBtn" aria-label="Notifications"><i class="fas fa-bell"></i><div class="t-badge"></div></button>
+        <div id="notifDropdown" style="display:none;position:absolute;top:48px;right:-8px;width:340px;background:var(--base);border:1px solid var(--border);border-radius:12px;box-shadow:0 8px 32px rgba(0,0,0,.15);z-index:1000;overflow:hidden;">
+          <div style="padding:14px 16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+            <div style="font-weight:700;color:var(--t-head);">Notifications</div>
+            <button onclick="closeNotifDropdown()" style="background:none;border:none;color:var(--t-muted);cursor:pointer;font-size:14px;padding:0;"><i class="fas fa-times"></i></button>
+          </div>
+          <div id="notifList" style="max-height:400px;overflow-y:auto;">
+            <div style="padding:24px;text-align:center;color:var(--t-muted);font-size:13px;">Loading notifications...</div>
+          </div>
+        </div>
+      </div>
     </div>
   </header>
 
@@ -508,7 +608,7 @@ select.form-ctrl option{background:var(--base);color:var(--t-head);}
           <h1 class="hero-title">Manage <span>Appointments</span></h1>
           <p class="hero-sub">View your full appointment history, track activity patterns, and schedule new consultations with your care team — all in one place.</p>
           <div class="hero-actions">
-            <button class="btn-white" onclick="openModal()"><i class="fas fa-plus"></i> New Appointment</button>
+            <button type="button" class="btn-white" onclick="openModal()"><i class="fas fa-plus"></i> New Appointment</button>
             <a href="/doctors" class="btn-outline-white"><i class="fas fa-user-md"></i> Find a Doctor</a>
           </div>
         </div>
@@ -976,8 +1076,10 @@ function renderAppts(){
   // Search
   if(currentSearch){
     data=data.filter(a=>{
-      const hay=(a.doctor_name+' '+(a.specialization||'')+' '+(a.appointment_date||'')+' '+(a.reason||'')).toLowerCase();
-      return hay.includes(currentSearch);
+      const searchTerms = userRole==='doctor'
+        ? (a.patient_fullname+' '+(a.appointment_date||'')+' '+(a.reason||''))
+        : (a.doctor_name+' '+(a.specialization||'')+' '+(a.appointment_date||'')+' '+(a.reason||''));
+      return searchTerms.toLowerCase().includes(currentSearch);
     });
   }
 
@@ -1017,7 +1119,7 @@ function renderAppts(){
       <div class="appt-bar" style="background:${barColor};"></div>
       <div class="appt-ava" style="background:${avatarBg};"><i class="fas fa-user-md"></i></div>
       <div class="appt-info">
-        <div class="appt-doc">${a.doctor_name?'Dr. '+a.doctor_name:'Appointment #'+a.id}</div>
+        <div class="appt-doc">${userRole==='doctor'?(a.patient_fullname?a.patient_fullname:'Patient #'+a.id):(a.doctor_name?'Dr. '+a.doctor_name:'Appointment #'+a.id)}</div>
         <div class="appt-meta">
           <span class="appt-meta-i"><i class="far fa-calendar"></i> ${a.appointment_date||'—'}</span>
           <span class="appt-meta-i"><i class="far fa-clock"></i> ${a.appointment_time||'—'}</span>
@@ -1038,6 +1140,7 @@ function buildActions(a,s){
   let html='';
   if(userRole==='doctor'){
     if(s==='pending'){
+      html+=`<button type="button" class="act-btn act-history" onclick="viewPatientHistory(${a.patient_id})"><i class="fas fa-file-medical-alt"></i> History</button>`;
       html+=`<form action="/appointments/update/${a.id}" method="POST" style="display:inline"><input type="hidden" name="status" value="Approved"><button type="submit" class="act-btn act-approve"><i class="fas fa-check"></i> Approve</button></form>`;
       html+=`<form action="/appointments/update/${a.id}" method="POST" style="display:inline"><input type="hidden" name="status" value="Rejected"><button type="submit" class="act-btn act-reject"><i class="fas fa-times"></i> Reject</button></form>`;
     } else if(s==='approved'){
@@ -1052,6 +1155,113 @@ function buildActions(a,s){
   return html;
 }
 
+/* ── PATIENT HISTORY MODAL ── */
+function viewPatientHistory(patientId){
+  fetch(`/api/patient-records/${patientId}`)
+    .then(r=>r.json())
+    .then(data=>{
+      const historyModal=document.getElementById('patientHistoryModal');
+      const historyContent=document.getElementById('historyContent');
+
+      if(!data.records || data.records.length===0){
+        historyContent.innerHTML=`
+          <div class="empty-state">
+            <div class="empty-ico"><i class="fas fa-folder-open"></i></div>
+            <div class="empty-title">No Health Records</div>
+            <p class="empty-sub">This patient has no previous health records.</p>
+          </div>`;
+      } else {
+        const recordsHtml=data.records.map(r=>`
+          <div class="history-card">
+            <div class="h-header">
+              <div class="h-date"><i class="far fa-calendar"></i> ${r.timestamp||'—'}</div>
+              <div class="h-risk" style="background:${r.dual_brain_risk==='HIGH'?'#fee2e2':r.dual_brain_risk==='MEDIUM'?'#fef3c7':'#dcfce7'};color:${r.dual_brain_risk==='HIGH'?'#dc2626':r.dual_brain_risk==='MEDIUM'?'#d97706':'#16a34a'}">
+                ${r.dual_brain_risk||'LOW'} RISK
+              </div>
+            </div>
+            <div class="h-vitals">
+              <div class="vital"><span>BP</span> <strong>${r.sys_bp}/${r.dia_bp}</strong></div>
+              <div class="vital"><span>HR</span> <strong>${r.hr} bpm</strong></div>
+              <div class="vital"><span>Temp</span> <strong>${r.temp}°F</strong></div>
+            </div>
+            <div class="h-symptoms"><strong>Symptoms:</strong> ${r.symptoms||'None reported'}</div>
+            <div class="h-notes"><strong>Routing:</strong> ${r.routing||'—'}</div>
+          </div>
+        `).join('');
+
+        historyContent.innerHTML=`
+          <div class="patient-info">
+            <h3>${data.patient_name}</h3>
+            <p style="color:var(--t-muted);font-size:13px;margin-bottom:20px;">${data.records.length} health record${data.records.length!==1?'s':''}</p>
+          </div>
+          ${recordsHtml}`;
+      }
+
+      historyModal.classList.add('show');
+    })
+    .catch(err=>{
+      console.error('Error fetching patient records:',err);
+      alert('Failed to load patient records');
+    });
+}
+
+function closeHistoryModal(){
+  document.getElementById('patientHistoryModal').classList.remove('show');
+}
+
+/* ── NOTIFICATIONS DROPDOWN ── */
+window.closeNotifDropdown = function() {
+  const notifDropdown = document.getElementById('notifDropdown');
+  if (notifDropdown) notifDropdown.style.display = 'none';
+};
+
+window.openNotifDropdown = function() {
+  const notifDropdown = document.getElementById('notifDropdown');
+  if (!notifDropdown) return;
+  notifDropdown.style.display = 'block';
+  window.loadNotifications();
+};
+
+window.loadNotifications = function() {
+  const list = document.getElementById('notifList');
+  if (!list) return;
+  list.innerHTML = '<div style="padding:24px;text-align:center;color:var(--t-muted);font-size:13px;">Loading...</div>';
+
+  fetch('/appointments/notifications')
+    .then(res => res.json())
+    .then(data => {
+      if (!data.notifications || data.notifications.length === 0) {
+        list.innerHTML = '<div style="padding:24px;text-align:center;color:var(--t-muted);font-size:13px;">No notifications yet</div>';
+        return;
+      }
+
+      let html = '';
+      data.notifications.forEach(notif => {
+        const date = new Date(notif.created_at);
+        const timeStr = date.toLocaleTimeString('en-US', {hour:'2-digit', minute:'2-digit'});
+        html += `
+          <div style="padding:12px 16px;border-bottom:1px solid var(--border);cursor:pointer;transition:background 0.2s;" onmouseover="this.style.background='var(--hover)'" onmouseout="this.style.background='transparent'">
+            <div style="display:flex;gap:10px;align-items:flex-start;">
+              <div style="width:28px;height:28px;border-radius:8px;background:var(--brand-faint);color:var(--brand);display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;">
+                <i class="fas fa-bell"></i>
+              </div>
+              <div style="flex:1;min-width:0;">
+                <div style="font-weight:600;color:var(--t-head);font-size:13px;">${notif.title}</div>
+                <div style="color:var(--t-muted);font-size:12px;margin-top:2px;">${notif.message}</div>
+                <div style="color:var(--t-faint);font-size:11px;margin-top:4px;">${timeStr}</div>
+              </div>
+            </div>
+          </div>
+        `;
+      });
+      list.innerHTML = html;
+    })
+    .catch(err => {
+      console.error('Error loading notifications:', err);
+      list.innerHTML = '<div style="padding:24px;text-align:center;color:var(--clr-red);font-size:13px;">Error loading notifications</div>';
+    });
+};
+
 /* ── INIT ── */
 document.addEventListener('DOMContentLoaded',function(){
   calcStats();
@@ -1065,7 +1275,43 @@ document.addEventListener('DOMContentLoaded',function(){
     modalDate.min=new Date().toISOString().split('T')[0];
     modalDate.value=d.toISOString().split('T')[0];
   }
+
+  // Setup notification dropdown button click handler
+  const notifBtn = document.getElementById('notifBtn');
+  const notifDropdown = document.getElementById('notifDropdown');
+
+  if (notifBtn) {
+    notifBtn.addEventListener('click', () => {
+      if (notifDropdown.style.display === 'none') {
+        openNotifDropdown();
+      } else {
+        closeNotifDropdown();
+      }
+    });
+  }
+
+  // Close dropdown when clicking outside
+  document.addEventListener('click', (e) => {
+    if (!notifBtn || !notifDropdown) return;
+    if (!notifBtn.contains(e.target) && !notifDropdown.contains(e.target)) {
+      closeNotifDropdown();
+    }
+  });
 });
 </script>
+
+<!-- Patient History Modal -->
+<div id="patientHistoryModal" class="modal" onclick="event.target.id==='patientHistoryModal' && closeHistoryModal()">
+  <div class="modal-content" style="max-width:600px;max-height:80vh;overflow-y:auto;">
+    <div class="modal-header">
+      <h2>Patient Health Records</h2>
+      <button type="button" class="modal-close" onclick="closeHistoryModal()"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body" id="historyContent">
+      <div class="loading"><i class="fas fa-spinner fa-spin"></i> Loading records...</div>
+    </div>
+  </div>
+</div>
+
 </body>
 </html>
