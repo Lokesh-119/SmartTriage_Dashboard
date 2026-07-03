@@ -26,25 +26,25 @@ def migrate_phc_status():
         if 'status' not in column_names:
             print("\n[MIGRATION] Adding 'status' column to phc_facilities...")
             c.execute('ALTER TABLE phc_facilities ADD COLUMN status TEXT DEFAULT "ACTIVE" CHECK(status IN ("ACTIVE", "INACTIVE", "MAINTENANCE"))')
-            print("✅ Added 'status' column")
+            print("[OK] Added 'status' column")
         else:
-            print("✅ 'status' column already exists")
+            print("[OK] 'status' column already exists")
 
         if 'created_at' not in column_names:
             print("\n[MIGRATION] Adding 'created_at' column to phc_facilities...")
             c.execute('ALTER TABLE phc_facilities ADD COLUMN created_at DATETIME')
             # Update all existing rows with current timestamp
             c.execute('UPDATE phc_facilities SET created_at = datetime("now") WHERE created_at IS NULL')
-            print("✅ Added 'created_at' column")
+            print("[OK] Added 'created_at' column")
         else:
-            print("✅ 'created_at' column already exists")
+            print("[OK] 'created_at' column already exists")
 
         if 'updated_at' not in column_names:
             print("\n[MIGRATION] Adding 'updated_at' column to phc_facilities...")
             c.execute('ALTER TABLE phc_facilities ADD COLUMN updated_at DATETIME')
             # Update all existing rows with current timestamp
             c.execute('UPDATE phc_facilities SET updated_at = datetime("now") WHERE updated_at IS NULL')
-            print("✅ 'updated_at' column already exists")
+            print("[OK] 'updated_at' column already exists")
 
         conn.commit()
 
@@ -62,11 +62,11 @@ def migrate_phc_status():
             print(f"  PHC {phc['id']}: {phc['name']:<20} | {phc['location']:<30} | Status: {phc['status']}")
 
         conn.close()
-        print("\n✅ Migration completed successfully!")
+        print("\n[OK] Migration completed successfully!")
         return True
 
     except Exception as e:
-        print(f"\n❌ Migration failed: {e}")
+        print(f"\n[ERROR] Migration failed: {e}")
         conn.close()
         return False
 

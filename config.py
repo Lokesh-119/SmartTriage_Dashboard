@@ -37,14 +37,14 @@ def validate_config():
         errors.append("MAX_CONTENT_LENGTH must be a valid integer")
 
     if errors:
-        print("⚠️  Configuration Validation Errors:")
+        print("[WARNING] Configuration Validation Errors:")
         for error in errors:
             print(f"   - {error}")
         if os.getenv('FLASK_ENV') == 'production':
-            print("❌ Cannot start in production with configuration errors")
+            print("[ERROR] Cannot start in production with configuration errors")
             sys.exit(1)
         else:
-            print("⚠️  Running with configuration warnings (development mode)")
+            print("[WARNING] Running with configuration warnings (development mode)")
 
 
 # Run validation on import
@@ -64,7 +64,7 @@ class Config:
 
     # Prevent accidentally running in debug mode in production
     if ENV == 'production' and DEBUG:
-        print("⚠️  WARNING: Debug mode disabled in production for security")
+        print("[WARNING] Debug mode disabled in production for security")
         DEBUG = False
 
     # Database Configuration
@@ -85,7 +85,7 @@ class Config:
 
     # Hugging Face Configuration
     USE_HUGGINGFACE = os.getenv('USE_HUGGINGFACE', 'false').lower() == 'true'
-    HF_REPO_ID = os.getenv('HF_REPO_ID', 'Manoj-palanisamy/smarttriage-models')
+    HF_REPO_ID = os.getenv('HF_REPO_ID', 'Lokesh-119/smarttriage-models')
     HF_TOKEN = os.getenv('HF_TOKEN', None)
 
     # Email Configuration

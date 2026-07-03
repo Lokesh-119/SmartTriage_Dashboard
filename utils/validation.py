@@ -249,7 +249,7 @@ class VitalSignsValidator:
                 "medical_history"
             )
 
-        return history
+        return history_lower.title()
 
     @staticmethod
     def validate_pain_level(pain_level):

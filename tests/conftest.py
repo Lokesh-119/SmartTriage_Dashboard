@@ -30,13 +30,50 @@ def app():
     flask_app.config.from_object(TestingConfig)
     flask_app.config['WTF_CSRF_ENABLED'] = False
 
-    # Create tables
+    # Override DATABASE_URL in TestingConfig to use triage_test.db
+    TestingConfig.DATABASE_URL = 'sqlite:///triage_test.db'
+
+    test_db = 'triage_test.db'
+    if os.path.exists(test_db):
+        try:
+            os.remove(test_db)
+        except Exception as e:
+            print(f"Error removing old test DB: {e}")
+
+    # Create test database manager
+    from utils.database import DatabaseManager
+    test_db_manager = DatabaseManager(TestingConfig())
+
+    # Patch the global db_manager instances in app and sub-modules first
+    import app as main_app
+    main_app.db_manager = test_db_manager
+
+    import utils.database as utils_db
+    utils_db.db_manager = test_db_manager
+
+    import utils.appointment_routes as app_routes
+    app_routes.db_manager = test_db_manager
+
+    import utils.reminder_scheduler as scheduler
+    scheduler.db_manager = test_db_manager
+
+    # Now run the canonical app initialization inside app context
     with flask_app.app_context():
-        from utils.database import DatabaseManager
-        db = DatabaseManager(TestingConfig())
-        db.init_database()
+        main_app.init_db()
 
     yield flask_app
+
+    # Teardown: close connection pool and clean up test database file
+    try:
+        test_db_manager.cleanup()
+    except Exception as e:
+        print(f"Error cleaning up test DB manager: {e}")
+
+    if os.path.exists(test_db):
+        try:
+            os.remove(test_db)
+        except Exception as e:
+            print(f"Error removing test DB file: {e}")
 
 
 @pytest.fixture
@@ -58,14 +95,15 @@ def authenticated_client(client):
     response = client.post('/signup', data={
         'fullname': 'Test Patient',
         'email': 'test@example.com',
-        'password': 'TestPass123',
+        'password': 'TestPass123!',
+        'confirm_password': 'TestPass123!',
         'role': 'patient'
     })
 
     # Login and verify session is set
     response = client.post('/login', data={
         'email': 'test@example.com',
-        'password': 'TestPass123',
+        'password': 'TestPass123!',
         'role': 'patient'
     }, follow_redirects=True)  # Follow redirects to ensure session persists
 
@@ -96,7 +134,7 @@ def sample_user_data():
     return {
         'fullname': 'John Doe',
         'email': 'john.doe@example.com',
-        'password': 'SecurePass123',
+        'password': 'SecurePass123!',
         'role': 'patient',
         'phone': '555-1234'
     }

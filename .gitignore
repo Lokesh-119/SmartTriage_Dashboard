@@ -40,3 +40,7 @@ private_keys/
 !COPYRIGHT.txt
 !REDISTRIBUTION.md
 !README.md
+
+# HuggingFace Cache
+hf_cache/
+

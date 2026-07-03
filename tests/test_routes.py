@@ -25,7 +25,8 @@ class TestAuthenticationRoutes:
         response = client.post('/signup', data={
             'fullname': 'Test User',
             'email': 'newuser@example.com',
-            'password': 'TestPass123',
+            'password': 'TestPass123!',
+            'confirm_password': 'TestPass123!',
             'role': 'patient',
             'phone': '555-1234'
         }, follow_redirects=True)
@@ -38,7 +39,8 @@ class TestAuthenticationRoutes:
         client.post('/signup', data={
             'fullname': 'User One',
             'email': 'duplicate@example.com',
-            'password': 'TestPass123',
+            'password': 'TestPass123!',
+            'confirm_password': 'TestPass123!',
             'role': 'patient'
         })
 
@@ -46,7 +48,8 @@ class TestAuthenticationRoutes:
         response = client.post('/signup', data={
             'fullname': 'User Two',
             'email': 'duplicate@example.com',
-            'password': 'TestPass456',
+            'password': 'TestPass456!',
+            'confirm_password': 'TestPass456!',
             'role': 'patient'
         })
 
@@ -59,14 +62,15 @@ class TestAuthenticationRoutes:
         client.post('/signup', data={
             'fullname': 'Login Test',
             'email': 'login@example.com',
-            'password': 'LoginPass123',
+            'password': 'LoginPass123!',
+            'confirm_password': 'LoginPass123!',
             'role': 'patient'
         })
 
         # Then login
         response = client.post('/login', data={
             'email': 'login@example.com',
-            'password': 'LoginPass123',
+            'password': 'LoginPass123!',
             'role': 'patient'
         }, follow_redirects=True)
 
@@ -76,7 +80,7 @@ class TestAuthenticationRoutes:
         """Test login with invalid credentials"""
         response = client.post('/login', data={
             'email': 'nonexistent@example.com',
-            'password': 'WrongPass123',
+            'password': 'WrongPass123!',
             'role': 'patient'
         })
 
@@ -98,9 +102,24 @@ class TestTriageRoutes:
         # Should redirect to login
         assert response.status_code == 302 or response.status_code == 401
 
-    def test_checkup_page_accessible_when_logged_in(self, authenticated_client):
-        """Test checkup page accessible when authenticated"""
-        response = authenticated_client.get('/checkup')
+    def test_checkup_page_accessible_when_logged_in(self, client):
+        """Test checkup page accessible when authenticated as nurse"""
+        # Register a nurse
+        client.post('/signup', data={
+            'fullname': 'Test Nurse',
+            'email': 'nurse@example.com',
+            'password': 'NursePass123!',
+            'confirm_password': 'NursePass123!',
+            'role': 'phc_nurse',
+            'phc_id': '1'
+        })
+        # Login
+        client.post('/login', data={
+            'email': 'nurse@example.com',
+            'password': 'NursePass123!',
+            'role': 'phc_nurse'
+        })
+        response = client.get('/checkup')
         assert response.status_code == 200
 
     def test_triage_requires_login(self, client):
@@ -209,7 +228,7 @@ class TestRateLimiting:
         for i in range(10):
             response = client.post('/login', data={
                 'email': f'test{i}@example.com',
-                'password': 'WrongPass123',
+                'password': 'WrongPass123!',
                 'role': 'patient'
             })
 

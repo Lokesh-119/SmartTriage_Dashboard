@@ -366,11 +366,11 @@ def load_models_from_huggingface():
 
     exp_brain = pipeline(
         'text-classification',
-        model='Manoj-palanisamy/smarttriage-models',
+        model='Lokesh-119/smarttriage-models',
         device=0
     )
 
-    with open(hf_hub_download('Manoj-palanisamy/smarttriage-models',
+    with open(hf_hub_download('Lokesh-119/smarttriage-models',
                               'triage_assets_mingled.pkl'), 'rb') as f:
         assets = joblib.load(f)
 
